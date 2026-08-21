@@ -1,2 +1,29 @@
+# Core Dependencies
 /vendor/
 /tools/node_modules/
+node_modules/
+composer.lock
+
+# Environment Files
+.env
+.env.*
+!.env.example
+
+# Build & Test Caches
+/.phpunit.cache/
+/.phpstan.cache/
+/build/
+*.log
+
+# Generated Build Artifacts & Mappings
+/public/build-obf/
+/storage/app/class-obf-mapping.json
+/storage/app/class-obf-mapping.js
+
+# IDEs & System Files
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db

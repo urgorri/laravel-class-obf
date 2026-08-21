@@ -1,5 +1,5 @@
 export default {
-    testEnvironment: "node",
-    transform: {},
-    moduleFileExtensions: ['js', 'json', 'node'],
+  testEnvironment: "node",
+  transform: {},
+  moduleFileExtensions: ["js", "json", "node"],
 };

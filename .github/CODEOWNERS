@@ -1,9 +1,9 @@
 # Owners for core directories
-/src/ @gastenoise
-/tools/ @gastenoise
-/js-runtime/ @gastenoise
-/.github/ @gastenoise
-/examples/ @gastenoise
+/src/ @urgorri
+/tools/ @urgorri
+/js-runtime/ @urgorri
+/.github/ @urgorri
+/examples/ @urgorri
 
 # All other prs require review by at least one codeowner
-* @gastenoise
+* @urgorri

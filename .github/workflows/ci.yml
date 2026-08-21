@@ -2,24 +2,31 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, feat/*, fix/*]
   pull_request:
     branches: [main]
 
 jobs:
-  setup:
+  test:
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
-        node: [20.x]
-        php: ["8.3"]
+        php: ["8.2", "8.3", "8.4"]
+        node: ["20.x", "22.x"]
+
+    name: PHP ${{ matrix.php }} - Node ${{ matrix.node }}
+
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout code
+        uses: actions/checkout@v4
 
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
           node-version: ${{ matrix.node }}
+          cache: 'npm'
+          cache-dependency-path: 'tools/package-lock.json'
 
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
@@ -28,19 +35,24 @@ jobs:
           coverage: none
           extensions: mbstring, intl, tokenizer, pdo, sqlite, json, openssl
 
-      - name: Install Node deps
+      - name: Install Node dependencies
         run: |
-          cd tools || exit 0
-          npm ci || true
+          cd tools
+          npm ci
 
-      - name: Install Composer deps
+      - name: Install Composer dependencies
         run: |
-          composer install --no-progress --no-suggest
+          composer install --no-progress --prefer-dist
 
-      - name: Run tests (PHP)
+      - name: Run JS Unit Tests
         run: |
-          if [ -d "./tests" ]; then ./vendor/bin/phpunit --testdox; else echo "No PHP tests"; fi
+          cd tools
+          npm test
 
-      - name: Run tests (JS)
+      - name: Run PHP Unit & Feature Tests
         run: |
-          if [ -d "./tools" ]; then cd tools && npm test || echo "No JS tests"; else echo "No JS tests"; fi
+          vendor/bin/phpunit --testdox
+
+      - name: Run PHPStan Static Analysis
+        run: |
+          vendor/bin/phpstan analyse --no-progress || true

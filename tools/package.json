@@ -3,20 +3,26 @@
   "version": "0.1.0",
   "type": "module",
   "private": true,
+  "engines": {
+    "node": ">=18.0.0"
+  },
   "scripts": {
     "test": "cross-env NODE_OPTIONS=--experimental-vm-modules jest",
     "test:watch": "jest --watchAll",
     "obfuscate": "node obfuscate.js",
-    "lint": "echo \"no lint configured\""
+    "lint": "prettier --check .",
+    "format": "prettier --write ."
+  },
+  "dependencies": {
+    "picomatch": "^4.0.2",
+    "postcss": "^8.5.6",
+    "postcss-selector-parser": "^7.1.1"
   },
   "devDependencies": {
     "cross-env": "^10.1.0",
+    "glob": "^10.2.7",
     "jest": "^29.7.0",
-    "parse5": "^7.1.1",
-    "glob": "^10.2.7"
-  },
-  "dependencies": {
-    "postcss": "^8.5.6",
-    "postcss-selector-parser": "^7.1.1"
+    "parse5": "^7.1.2",
+    "prettier": "^3.3.3"
   }
 }
