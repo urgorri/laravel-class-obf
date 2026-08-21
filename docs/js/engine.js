@@ -71,17 +71,17 @@
       if (group) {
         group.split(/\s+/).forEach((c) => {
           const cleaned = c.trim().replace(/^['"]|['"]$/g, '');
-          if (cleaned && /^[a-zA-Z0-9_-]+$/.test(cleaned)) {
+          if (cleaned && /^[a-zA-Z_][a-zA-Z0-9_-]*$/.test(cleaned)) {
             classes.add(cleaned);
           }
         });
       }
     }
 
-    const cssRegex = /\.([a-zA-Z0-9_-]+)(?=[^a-zA-Z0-9_-]|$)/g;
+    const cssRegex = /\.([a-zA-Z_][a-zA-Z0-9_-]*)/g;
     while ((match = cssRegex.exec(cssSource)) !== null) {
       const name = match[1];
-      if (name && !/^\d+$/.test(name)) {
+      if (name) {
         classes.add(name);
       }
     }
@@ -112,19 +112,21 @@
   }
 
   function transformHtml(html, mapping, isProd) {
-    if (isProd === false) return html;
+    let result = html;
 
-    let result = html.replace(/@cls\s*\(\s*["']([^"']+)["']\s*\)/g, function(fullMatch, content) {
-      const obfuscated = content
-        .split(/\s+/)
-        .map(function(token) { return mapping[token] || token; })
-        .join(' ');
-      return "@cls('" + obfuscated + "')";
+    result = result.replace(/@cls\s*\(\s*["']([^"']+)["']\s*\)/g, function(fullMatch, content) {
+      const tokens = content.split(/\s+/).filter(Boolean);
+      if (isProd === false) {
+        return tokens.join(' ');
+      }
+      return tokens.map(function(token) { return mapping[token] || token; }).join(' ');
     });
 
     result = result.replace(/class=["']([^"']+)["']/g, function(fullMatch, content) {
+      if (isProd === false) return fullMatch;
       const obfuscated = content
         .split(/\s+/)
+        .filter(Boolean)
         .map(function(token) { return mapping[token] || token; })
         .join(' ');
       return 'class="' + obfuscated + '"';
@@ -136,7 +138,7 @@
   function transformCss(css, mapping, isProd) {
     if (isProd === false) return css;
 
-    return css.replace(/\.([a-zA-Z0-9_-]+)(?=[^a-zA-Z0-9_-]|$)/g, function(fullMatch, className) {
+    return css.replace(/\.([a-zA-Z_][a-zA-Z0-9_-]*)/g, function(fullMatch, className) {
       if (mapping[className]) {
         return '.' + mapping[className];
       }
