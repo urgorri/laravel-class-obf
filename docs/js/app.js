@@ -7,23 +7,23 @@ document.addEventListener('alpine:init', () => {
     inputTab: 'blade',
     outputTab: 'html',
 
-    blade: `<div class="dashboard-card container shadow-lg">
-  <div class="header-row flex items-center">
-    <span class="@cls('badge active data-status')">Active</span>
+    blade: `<div class="demo-card demo-container demo-shadow">
+  <div class="demo-header demo-flex">
+    <span class="@cls('demo-badge active data-status')">Active</span>
   </div>
-  <button class="@cls('btn btn-primary')">Submit</button>
+  <button class="@cls('demo-btn demo-btn-primary')">Submit</button>
 </div>`,
 
-    css: `.dashboard-card { padding: 1.5rem; background: #121212; border: 1px solid #27272a; border-radius: 8px; }
-.container { max-width: 100%; margin: 0 auto; }
-.shadow-lg { box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.5); }
-.header-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
-.flex { display: flex; }
-.badge { padding: 0.25rem 0.75rem; border-radius: 9999px; font-size: 11px; font-weight: bold; }
+    css: `.demo-card { padding: 1.5rem; background: #121212; border: 1px solid #27272a; border-radius: 8px; }
+.demo-container { max-width: 100%; margin: 0 auto; }
+.demo-shadow { box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.5); }
+.demo-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
+.demo-flex { display: flex; }
+.demo-badge { padding: 0.25rem 0.75rem; border-radius: 9999px; font-size: 11px; font-weight: bold; }
 .active { background: rgba(16, 185, 129, 0.15); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.3); }
-.btn { padding: 0.5rem 1rem; border-radius: 6px; font-weight: 600; cursor: pointer; border: 1px solid #27272a; }
-.btn-primary { background: #be123c; color: #ffffff; border-color: #e11d48; }
-.btn-primary:hover { background: #e11d48; }`,
+.demo-btn { padding: 0.5rem 1rem; border-radius: 6px; font-weight: 600; cursor: pointer; border: 1px solid #27272a; }
+.demo-btn-primary { background: #be123c; color: #ffffff; border-color: #e11d48; }
+.demo-btn-primary:hover { background: #e11d48; }`,
 
     outHtml: '',
     outCss: '',

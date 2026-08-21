@@ -1,4 +1,4 @@
-/* Minimalist Developer Docs Theme */
+/* Minimalist Developer Docs Theme - Scoped Layout */
 :root {
   --bg-main: #0a0a0a;
   --bg-card: #121212;
@@ -26,9 +26,10 @@ code, pre, textarea, input, select {
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
-.container {
-  max-width: 1100px;
-  margin: 0 auto;
+.doc-container {
+  width: 100%;
+  max-width: 1100px !important;
+  margin: 0 auto !important;
   padding: 0 1rem;
 }
 
@@ -65,7 +66,7 @@ nav a {
 
 nav a:hover { color: #fff; }
 
-.section {
+.doc-section {
   padding: 2rem 0;
   border-bottom: 1px solid var(--border);
 }
@@ -74,21 +75,21 @@ h1 { font-size: 1.5rem; font-weight: 700; color: #fff; margin-bottom: 0.5rem; }
 h2 { font-size: 1.25rem; font-weight: 700; color: #fff; margin-bottom: 0.75rem; }
 p { color: var(--text-muted); font-size: 14px; }
 
-.grid-3 {
+.doc-grid-3 {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
   gap: 1rem;
   margin-top: 1rem;
 }
 
-.card {
+.doc-card {
   background: var(--bg-card);
   border: 1px solid var(--border);
   border-radius: 6px;
   padding: 1rem;
 }
 
-.btn {
+.doc-btn {
   display: inline-block;
   padding: 0.4rem 0.8rem;
   border-radius: 4px;
@@ -101,23 +102,15 @@ p { color: var(--text-muted); font-size: 14px; }
   transition: all 0.15s;
 }
 
-.btn:hover { background: #27272a; color: #fff; }
+.doc-btn:hover { background: #27272a; color: #fff; }
 
-.btn-primary {
-  background: #be123c;
-  border-color: #e11d48;
-  color: #fff;
-}
-
-.btn-primary:hover { background: #e11d48; }
-
-.btn-emerald {
+.doc-btn-emerald {
   background: #064e3b;
   border-color: #047857;
   color: #6ee7b7;
 }
 
-.input-field {
+.doc-input-field {
   width: 100%;
   background: var(--bg-input);
   border: 1px solid var(--border);
@@ -128,16 +121,16 @@ p { color: var(--text-muted); font-size: 14px; }
   outline: none;
 }
 
-.input-field:focus { border-color: #52525b; }
+.doc-input-field:focus { border-color: #52525b; }
 
-.grid-2 {
+.doc-grid-2 {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 1rem;
 }
 
 @media (max-width: 768px) {
-  .grid-2 { grid-template-columns: 1fr; }
+  .doc-grid-2 { grid-template-columns: 1fr; }
 }
 
 .editor-box {

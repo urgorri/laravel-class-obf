@@ -16,7 +16,7 @@
 
   <!-- Header -->
   <header>
-    <div class="container header-inner">
+    <div class="doc-container header-inner">
       <a href="#" class="brand">urgorri / laravel-class-obf <span style="font-weight:normal; font-size:12px; color:var(--text-muted);">v1.0.0</span></a>
       <nav>
         <a href="#playground">Playground</a>
@@ -28,25 +28,25 @@
     </div>
   </header>
 
-  <main class="container">
+  <main class="doc-container">
 
     <!-- Developer Overview -->
-    <section class="section">
+    <section class="doc-section">
       <h1>Laravel Class Obfuscator</h1>
       <p>
         Production-grade CSS & HTML class masking for Laravel applications. Deterministically hashes CSS selector names and Blade class attributes using HMAC-SHA256 Base62 tokens. Zero runtime database or cache overhead.
       </p>
 
-      <div class="grid-3">
-        <div class="card">
+      <div class="doc-grid-3">
+        <div class="doc-card">
           <strong style="color:#fff; display:block; margin-bottom:4px;">⚡ Zero Overhead</strong>
           <p>Class mappings are pre-compiled at build time via Node AST scanner (<code style="color:#fff;">php artisan classobf:build</code>).</p>
         </div>
-        <div class="card">
+        <div class="doc-card">
           <strong style="color:#fff; display:block; margin-bottom:4px;">🔑 Deterministic Hash</strong>
           <p>Same secret key = identical obfuscated tokens across builds and microservices.</p>
         </div>
-        <div class="card">
+        <div class="doc-card">
           <strong style="color:#fff; display:block; margin-bottom:4px;">🛡️ Whitelist Support</strong>
           <p>Preserve dynamic JavaScript classes via glob patterns (<code style="color:#fff;">data-*</code>, <code style="color:#fff;">is-*</code>).</p>
         </div>
@@ -54,22 +54,22 @@
     </section>
 
     <!-- Playground -->
-    <section id="playground" class="section">
+    <section id="playground" class="doc-section">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
         <h2>Live Obfuscation Engine</h2>
         <div>
-          <button @click="isProd = !isProd; update()" :class="isProd ? 'btn-emerald' : 'btn'" class="btn">
+          <button @click="isProd = !isProd; update()" :class="isProd ? 'doc-btn-emerald' : 'doc-btn'" class="doc-btn">
             <span x-text="isProd ? 'PRODUCTION (Obfuscated)' : 'DEVELOPMENT (Bypass)'"></span>
           </button>
         </div>
       </div>
 
       <!-- Controls -->
-      <div class="card" style="margin-bottom:1rem;">
-        <div class="grid-3">
+      <div class="doc-card" style="margin-bottom:1rem;">
+        <div class="doc-grid-3">
           <div>
             <label style="color:var(--text-muted); display:block; margin-bottom:4px; font-size:11px;">CLASS_OBF_SECRET</label>
-            <input type="text" x-model="secret" @input="update()" class="input-field" />
+            <input type="text" x-model="secret" @input="update()" class="doc-input-field" />
           </div>
           <div>
             <label style="color:var(--text-muted); display:block; margin-bottom:4px; font-size:11px;">Token Length (<span x-text="length"></span> chars)</label>
@@ -77,13 +77,13 @@
           </div>
           <div>
             <label style="color:var(--text-muted); display:block; margin-bottom:4px; font-size:11px;">Whitelist Globs</label>
-            <input type="text" x-model="whitelist" @input="update()" class="input-field" placeholder="data-*, is-*, active" />
+            <input type="text" x-model="whitelist" @input="update()" class="doc-input-field" placeholder="data-*, is-*, active" />
           </div>
         </div>
       </div>
 
       <!-- Editors -->
-      <div class="grid-2">
+      <div class="doc-grid-2">
         
         <!-- Input Box -->
         <div class="editor-box">
@@ -122,16 +122,16 @@
       </div>
 
       <!-- Metrics -->
-      <div class="grid-3" style="margin-top:1rem; text-align:center;">
-        <div class="card">
+      <div class="doc-grid-3" style="margin-top:1rem; text-align:center;">
+        <div class="doc-card">
           <span style="color:var(--text-muted); font-size:11px;">Total Classes</span>
           <h3 style="color:#fff; margin-top:2px;" x-text="stats.total"></h3>
         </div>
-        <div class="card">
+        <div class="doc-card">
           <span style="color:var(--text-muted); font-size:11px;">Obfuscated / Whitelisted</span>
           <h3 style="margin-top:2px;"><span class="text-emerald" x-text="stats.obfuscated"></span> / <span class="text-amber" x-text="stats.whitelisted"></span></h3>
         </div>
-        <div class="card">
+        <div class="doc-card">
           <span style="color:var(--text-muted); font-size:11px;">Payload Size Reduction</span>
           <h3 class="text-cyan" style="margin-top:2px;"><span x-text="stats.saving"></span>%</h3>
         </div>
@@ -139,13 +139,13 @@
     </section>
 
     <!-- Live Render Preview -->
-    <section id="preview" class="section">
+    <section id="preview" class="doc-section">
       <h2>Live UI Render Preview</h2>
       <p style="margin-bottom:1rem;">
         Below is a live component rendered in the DOM using the exact CSS compiled above. Toggle Production mode to watch the DOM class names change while the visual styling stays 100% identical.
       </p>
 
-      <div class="card">
+      <div class="doc-card">
         <!-- Rendered component container -->
         <div x-html="outHtml" style="margin-bottom:1rem;"></div>
 
@@ -157,21 +157,21 @@
     </section>
 
     <!-- Quickstart -->
-    <section id="quickstart" class="section">
+    <section id="quickstart" class="doc-section">
       <h2>Quickstart Integration</h2>
       
       <div style="display:flex; flex-direction:column; gap:0.75rem; margin-top:1rem;">
-        <div class="card">
+        <div class="doc-card">
           <span style="color:var(--text-muted); display:block; margin-bottom:4px; font-size:11px;">1. Install package via Composer</span>
           <code class="text-emerald">composer require urgorri/laravel-class-obf</code>
         </div>
         
-        <div class="card">
+        <div class="doc-card">
           <span style="color:var(--text-muted); display:block; margin-bottom:4px; font-size:11px;">2. Publish config file</span>
           <code class="text-cyan">php artisan vendor:publish --tag=classobf-config</code>
         </div>
 
-        <div class="card">
+        <div class="doc-card">
           <span style="color:var(--text-muted); display:block; margin-bottom:4px; font-size:11px;">3. Run obfuscation build step</span>
           <code class="text-amber">php artisan classobf:build</code>
         </div>
@@ -179,7 +179,7 @@
     </section>
 
     <!-- Reference -->
-    <section id="reference" class="section" style="border-bottom:none;">
+    <section id="reference" class="doc-section" style="border-bottom:none;">
       <h2>API & Directive Reference</h2>
 
       <table class="table-ref">
@@ -218,7 +218,7 @@
   </main>
 
   <footer style="border-top:1px solid var(--border); padding:1.5rem 0; text-align:center; font-size:12px; color:var(--text-muted);">
-    <div class="container">
+    <div class="doc-container">
       <p>laravel-class-obf • MIT License • Created by <a href="https://github.com/urgorri" target="_blank" style="color:#fff;">urgorri</a></p>
     </div>
   </footer>
