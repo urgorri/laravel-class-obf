@@ -1,15 +1,33 @@
 <?php
 
 if (! function_exists('cls')) {
-    function cls(string $class) {
-        return config('classobf.mode') === 'production'
-            ? $class // placeholder
-            : $class;
+    /**
+     * Obfuscate CSS class name(s).
+     *
+     * @param string $class
+     * @return string
+     */
+    function cls(string $class): string {
+        if (app()->bound('classobf')) {
+            return app('classobf')->obfuscate($class);
+        }
+
+        return $class;
     }
 }
 
 if (! function_exists('asset_obf')) {
-    function asset_obf(string $path) {
+    /**
+     * Resolve path to obfuscated asset.
+     *
+     * @param string $path
+     * @return string
+     */
+    function asset_obf(string $path): string {
+        if (app()->bound('classobf')) {
+            return app('classobf')->resolveAsset($path);
+        }
+
         return asset($path);
     }
 }

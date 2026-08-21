@@ -1,159 +1,160 @@
-# Laravel Class Obfuscator
+# Laravel Class Obfuscator (`laravel-class-obf`)
 
-A build-time tool that **obfuscates PHP and JavaScript classes** inside a Laravel application.  
-Reduces code readability in production builds to limit casual inspection and reverse-engineering.
+[![CI](https://github.com/gastenoise/laravel-class-obf/actions/workflows/ci.yml/badge.svg)](https://github.com/gastenoise/laravel-class-obf/actions)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![PHP Version](https://img.shields.io/badge/PHP-8.2%20%7C%208.3%20%7C%208.4-777BB4.svg)](https://php.net)
+[![Laravel Support](https://img.shields.io/badge/Laravel-10.x%20%7C%2011.x%20%7C%2012.x-FF2D20.svg)](https://laravel.com)
 
-This package is part of a two-stage system:
-
-1. **PHP Obfuscation + Proxy Loader**  
-2. **JavaScript Runtime Dictionary** used by assets built with Vite/Rollup
-
----
-
-## 🚨 Important — Read This First
-
-This project **does not provide real security**.  
-Obfuscation only slows down attackers; it does *not* prevent code extraction or analysis.
-
-If you treat this as a security feature, you will ship a false sense of protection.  
-Use this package only to:
-
-- Discourage copy-paste piracy  
-- Reduce trivial code scraping  
-- Hide method names, helper names or class names from public vendors  
-- Break basic static scans
-
-If you need actual security, you need **access control**, **permissions**, **backend boundaries**, **encryption**, and **audits** — not obfuscation.
+A native Laravel package that provides **build-time CSS class obfuscation** and **runtime Blade/PHP class translation**. Reduces frontend UI code readability in production builds to discourage trivial code scraping and asset plagiarism.
 
 ---
 
 ## 💡 What This Package Does
 
-- Obfuscates **class names**, **method names**, **property names**, and **helper names**.
-- Generates a **mapping dictionary** used by both PHP and JS.
-- Injects a **PHP autoloader proxy** during build.
-- Provides a **JavaScript runtime dictionary** that replaces exported names during Vite build.
-- Splits **dev** and **prod** builds:
-  - Dev: *no obfuscation*, readable stack traces.
-  - Prod: full obfuscation + dictionary mapping.
+- **Build-Time Scanning**: Scans Blade templates, HTML, Vue, JS, and CSS stylesheets to discover unique CSS class names.
+- **Deterministic HMAC Tokenization**: Hashes class names deterministically using `CLASS_OBF_SECRET` (HMAC-SHA256 Base62 prefixing with `c`). The same class name always produces the same obfuscated token for a given project secret.
+- **Whitelist Protection**: Excludes interactive toggles, ARIA roles, and data attributes (e.g. `data-*`, `aria-*`, `is-*`, `has-*`, `active`, `open`) using glob and regex patterns.
+- **AST Selector Rewriting**: Renames class selectors inside CSS stylesheets losslessly using PostCSS AST without breaking pseudo-classes (`:hover`, `:is()`, `:where()`, `:has()`) or `@media` / `@keyframes` rules.
+- **Runtime Blade & PHP Translation**: Provides the `@cls(...)` Blade directive and `cls()` / `asset_obf()` helper functions to translate class strings seamlessly in production while remaining zero-overhead in development mode.
 
 ---
 
 ## 📦 Installation
 
 ```bash
-composer require your-vendor/laravel-class-obf --dev
-npm install @your-vendor/laravel-class-obf --save-dev
-Laravel will auto-discover the service provider.
+composer require gastenoise/laravel-class-obf --dev
+```
+
+Install Node tool dependencies for asset building:
+
+```bash
+cd tools && npm install
+```
+
+Publish configuration:
+
+```bash
+php artisan vendor:publish --tag=classobf-config
+```
+
+---
+
+## ⚙️ Configuration
+
+Set your environment variables in `.env`:
+
+```ini
+# Required: Project secret key for deterministic token generation
+CLASS_OBF_SECRET=your_long_random_project_secret_key
+
+# Mode: 'dev' (no obfuscation) or 'production' (obfuscates classes)
+CLASS_OBF_MODE=production
+
+# Generated token length (default: 8)
+CLASS_OBF_TOKEN_LENGTH=8
+```
+
+Inspect or customize `config/classobf.php`:
+
+```php
+return [
+    'secret' => env('CLASS_OBF_SECRET'),
+    'mode' => env('CLASS_OBF_MODE', 'dev'),
+    'token_length' => env('CLASS_OBF_TOKEN_LENGTH', 8),
+
+    'scan' => [
+        'paths' => [
+            resource_path(),
+            public_path(),
+        ],
+        'extensions' => [
+            '.blade.php',
+            '.html',
+            '.css',
+            '.js',
+            '.vue',
+        ],
+    ],
+
+    'mapping_path' => storage_path('app/class-obf-mapping.json'),
+    'out_dir' => public_path('build-obf'),
+
+    'whitelist' => [
+        '/^data-.+$/',
+        '/^aria-.+$/',
+        'active', 'open', 'show', 'hidden',
+        '/^is-.+$/',
+        '/^has-.+$/',
+    ],
+];
 ```
 
 ---
 
 ## 🔧 Usage
 
-1) Enable obfuscation in production builds
-```php
-// config/class-obf.php
-return [
-    'enabled' => env('CLASS_OBF_ENABLED', false),
-    'output_path' => storage_path('class-obf'),
-    'map_file' => 'mapping.json',
-];
-```
-In your CI or deploy scripts:
-```bash
-php artisan class-obf:build
-npm run build
+### 1. In Blade Templates
+
+Use the `@cls` directive to wrap your CSS class strings:
+
+```html
+<div class="@cls('container card shadow-sm')">
+    <div class="@cls('card-header bg-primary text-white')">
+        <h3 class="@cls('title')">Dashboard</h3>
+    </div>
+</div>
 ```
 
-2) Disable obfuscation locally
-In .env:
-```ini
-CLASS_OBF_ENABLED=false
+In `dev` mode: Renders `<div class="container card shadow-sm">`.  
+In `production` mode: Renders `<div class="c89abcd0 c1234567 shadow-sm">`.
+
+### 2. In PHP Helpers & Controllers
+
+Use the `cls()` helper for dynamic class expressions:
+
+```php
+$buttonClass = cls('btn btn-primary') . ($isActive ? ' ' . cls('active') : '');
 ```
-No obfuscation → readable code.
+
+Use `asset_obf()` to link obfuscated CSS bundles:
+
+```html
+<link rel="stylesheet" href="{{ asset_obf('css/app.css') }}">
+```
 
 ---
 
-## 📁 Folder Structure (after installation)
+## 🏗️ Build Command
 
-src/ — PHP package: generator, autoloader, commands
-tools/ — Node utilities used to rewrite the JS bundle
-js-runtime/ — Vite/Rollup plugin + runtime dictionary
-examples/ — Sample Laravel project integration
-.github/ — CI, CODEOWNERS, templates
+Run the build command in your CI/CD pipeline or before deployment:
+
+```bash
+php artisan classobf:build --mode=production
+```
+
+This command will:
+1. Scan configured directories for HTML, Blade, Vue, JS, and CSS files.
+2. Extract all class names and filter against your whitelist.
+3. Generate deterministic hash tokens for mapped classes.
+4. Save the mapping to `storage/app/class-obf-mapping.json`.
+5. Rewrite and output obfuscated stylesheets into `public/build-obf/`.
 
 ---
 
 ## 🧪 Testing
 
-PHP:
+Run PHP test suite:
 ```bash
 vendor/bin/phpunit
 ```
 
-JS:
+Run Node JS tool tests:
 ```bash
-cd tools
-npm test
+cd tools && npm test
 ```
 
 ---
 
-## 🏗 Build Process Overview
-
-Inspect project classes (reflection + AST).
-Generate signature → obfuscated name.
-Produce mapping.json.
-Rewrite PHP class references.
-Rewrite JS exports/imports through Vite plugin.
-Bundle assets.
-Publish obfuscated artifacts.
-If any step fails, the build breaks — no silent fallbacks.
-
----
-
-## 🧷 Safety Notes
-
-Never commit mapping.json publicly unless this is intended.
-Do not store the dictionary in client-side code unguarded.
-Do not rely on this for secrets or authorization logic.
-Obfuscation will break reflection-heavy libraries unless explicitly configured.
-
----
-
-## 🛠 Development Mode vs Production Mode
-
-**dev** - No obfuscation. Classes and JS exports readable. Fast build.
-**prod** - Full obfuscation. Dictionary generated. Code rewritten.
-
----
-
-## 🤝 Contributing
-We enforce **strict** CODEOWNERS and CI rules.
-
-To contribute:
-- Fork and clone the repo.
-- Create a feature branch.
-- Add tests.
-- Open a PR with a clear description.
-- Wait for CODEOWNERS review.
-
-Every PR must pass:
-1. PHP tests
-2. JS tests
-3. Linting
-4. CI matrix build
-
-PRs without tests are **rejected**.
-
----
-
 ## 📄 License
-MIT — see the LICENSE file.
 
----
-
-## 📬 Contact / Issues
-Open GitHub Issues for bugs or feature requests.
-Security-related issues should be emailed privately to the maintainers.
+MIT License — see [LICENSE](LICENSE).

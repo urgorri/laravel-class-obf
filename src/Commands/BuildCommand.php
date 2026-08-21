@@ -3,76 +3,124 @@
 namespace ClassObf\Commands;
 
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\File;
+use Symfony\Component\Process\Process;
 
 class BuildCommand extends Command {
-    protected $signature = 'classobf:build {--mode=production}';
-    protected $description = 'Build obfuscated classes mapping';
+    /**
+     * The console command name and signature.
+     *
+     * @var string
+     */
+    protected $signature = 'classobf:build {--mode=production : Operating mode}';
 
-    public function handle() {
-        $mode = $this->option('mode');
+    /**
+     * The console command description.
+     *
+     * @var string
+     */
+    protected $description = 'Build obfuscated CSS/HTML classes mapping and assets';
 
-        $this->info("Running ClassObf build (mode: $mode)");
+    /**
+     * Execute the console command.
+     *
+     * @return int
+     */
+    public function handle(): int {
+        $mode = $this->option('mode') ?: config('classobf.mode', 'production');
+
+        $this->info("Running ClassObf build (mode: {$mode})");
 
         $toolPath = realpath(dirname(__DIR__, 2) . DIRECTORY_SEPARATOR . 'tools' . DIRECTORY_SEPARATOR . 'obfuscate.js');
 
-        if (!$toolPath || !file_exists($toolPath)) {
-            $this->error("Node tool not found at: " . ($toolPath ?: 'INVALID PATH'));
-            return 1;
+        if (! $toolPath || ! File::exists($toolPath)) {
+            $this->error("Node obfuscation tool not found at: " . ($toolPath ?: 'INVALID PATH'));
+            return Command::FAILURE;
         }
 
-        $process = proc_open(
-            ["node", $toolPath],
-            [
-                1 => ['pipe', 'w'], // stdout
-                2 => ['pipe', 'w'], // stderr
-            ],
-            $pipes,
-            base_path()
+        $config = config('classobf', []);
+        $config['mode'] = $mode;
+
+        // Ensure mapping_path and out_dir default fallback values
+        if (empty($config['mapping_path']) && function_exists('storage_path')) {
+            $config['mapping_path'] = storage_path('app/class-obf-mapping.json');
+        }
+
+        if (empty($config['out_dir']) && function_exists('public_path')) {
+            $config['out_dir'] = public_path('build-obf');
+        }
+
+        $jsonPayload = json_encode($config, JSON_UNESCAPED_SLASHES);
+
+        $process = new Process(
+            ['node', $toolPath, '--config', $jsonPayload],
+            function_exists('base_path') ? base_path() : dirname(__DIR__, 2)
         );
 
-        if (! is_resource($process)) {
-            $this->error("Failed to start Node process.");
+        $process->setTimeout(300);
+        $process->run();
+
+        if (! $process->isSuccessful()) {
+            $this->error("Node process failed with exit code: " . $process->getExitCode());
+            $this->error($process->getErrorOutput() ?: $process->getOutput());
             return Command::FAILURE;
         }
 
-        $output = stream_get_contents($pipes[1]);
-        $error  = stream_get_contents($pipes[2]);
-
-        fclose($pipes[1]);
-        fclose($pipes[2]);
-
-        $exitCode = proc_close($process);
-
-        if ($error) {
-            $this->error("Node error: $error");
-        }
-
-        if ($exitCode !== 0) {
-            $this->error("Node process failed with exit code $exitCode");
-            return Command::FAILURE;
-        }
-
+        $output = $process->getOutput();
         $data = json_decode($output, true);
 
-        if (! $data) {
-            $this->error("Invalid JSON output from Node tool.");
+        if (! is_array($data) || ($data['status'] ?? '') !== 'ok') {
+            $this->error("Invalid JSON response from Node tool.");
+            if ($output) {
+                $this->line($output);
+            }
             return Command::FAILURE;
         }
 
-        $this->info("Node tool executed successfully.");
-        $this->info("Mapping keys: " . implode(', ', array_keys($data['mapping'] ?? [])));
+        $mapping = $data['mapping'] ?? [];
 
-        // TODO: guardar mapping.json en storage/app/class-obf-mapping.json
-        // TODO: generar public/build-obf/* en el próximo paso
+        // Save mapping JSON if specified
+        if (! empty($config['mapping_path'])) {
+            $mappingDir = dirname($config['mapping_path']);
+            if (! File::exists($mappingDir)) {
+                File::makeDirectory($mappingDir, 0755, true);
+            }
+
+            File::put(
+                $config['mapping_path'],
+                json_encode(['status' => 'ok', 'mapping' => $mapping], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES)
+            );
+        }
+
+        // Handle publish mapping to public build if enabled
+        if (! empty($config['publish_mapping_to_public']) && ! empty($config['out_dir'])) {
+            if (! File::exists($config['out_dir'])) {
+                File::makeDirectory($config['out_dir'], 0755, true);
+            }
+
+            File::put(
+                $config['out_dir'] . DIRECTORY_SEPARATOR . 'mapping.json',
+                json_encode(['mapping' => $mapping], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES)
+            );
+
+            File::put(
+                $config['out_dir'] . DIRECTORY_SEPARATOR . 'mapping.js',
+                'window.__CLASS_OBF_MAPPING__ = ' . json_encode($mapping, JSON_UNESCAPED_SLASHES) . ';'
+            );
+        }
+
+        $this->info("ClassObf build completed successfully!");
+        $this->table(
+            ['Metric', 'Value'],
+            [
+                ['Scanned Files', $data['total_files'] ?? 0],
+                ['Total Classes', $data['total_classes'] ?? 0],
+                ['Whitelisted Classes', $data['whitelisted_count'] ?? 0],
+                ['Obfuscated Classes', count($mapping)],
+                ['CSS Files Transformed', $data['css_transformed'] ?? 0],
+            ]
+        );
 
         return Command::SUCCESS;
-    }
-
-    public function testPath() {
-        return [
-            '__DIR__' => __DIR__,
-            'raw' => __DIR__ . '/../tools/obfuscate.js',
-            'real' => realpath(__DIR__ . '/../tools/obfuscate.js')
-        ];
     }
 }

@@ -1,2 +1,5 @@
 /vendor/
 /tools/node_modules/
+/.phpunit.cache/
+/build/
+*.log
