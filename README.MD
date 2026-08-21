@@ -1,7 +1,6 @@
 # Laravel Class Obfuscator (`laravel-class-obf`)
 
 [![Packagist Version](https://img.shields.io/packagist/v/urgorri/laravel-class-obf.svg)](https://packagist.org/packages/urgorri/laravel-class-obf)
-[![Packagist Downloads](https://img.shields.io/packagist/dt/urgorri/laravel-class-obf.svg)](https://packagist.org/packages/urgorri/laravel-class-obf)
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-emerald.svg)](https://urgorri.github.io/laravel-class-obf/)
 [![CI](https://github.com/urgorri/laravel-class-obf/actions/workflows/ci.yml/badge.svg)](https://github.com/urgorri/laravel-class-obf/actions)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
