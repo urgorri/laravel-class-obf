@@ -36,7 +36,7 @@ This Code of Conduct applies within all project spaces, including GitHub reposit
 
 Instances of abusive or unacceptable behavior should be reported to the project maintainers at:
 
-**contact:** _[add your project contact email or GitHub team]_
+**contact:** urgorrigaston@gmail.com / [@urgorri](https://github.com/urgorri)
 
 All complaints will be reviewed and investigated promptly and fairly.
 
