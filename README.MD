@@ -1,11 +1,17 @@
 # Laravel Class Obfuscator (`laravel-class-obf`)
 
+[![Packagist Version](https://img.shields.io/packagist/v/urgorri/laravel-class-obf.svg)](https://packagist.org/packages/urgorri/laravel-class-obf)
+[![Packagist Downloads](https://img.shields.io/packagist/dt/urgorri/laravel-class-obf.svg)](https://packagist.org/packages/urgorri/laravel-class-obf)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-emerald.svg)](https://urgorri.github.io/laravel-class-obf/)
 [![CI](https://github.com/urgorri/laravel-class-obf/actions/workflows/ci.yml/badge.svg)](https://github.com/urgorri/laravel-class-obf/actions)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![PHP Version](https://img.shields.io/badge/PHP-8.2%20%7C%208.3%20%7C%208.4-777BB4.svg)](https://php.net)
 [![Laravel Support](https://img.shields.io/badge/Laravel-10.x%20%7C%2011.x%20%7C%2012.x-FF2D20.svg)](https://laravel.com)
 
 A native Laravel package that provides **build-time CSS class obfuscation** and **runtime Blade/PHP class translation**. Reduces frontend UI code readability in production builds to discourage trivial code scraping and asset plagiarism.
+
+- 📦 **Packagist Package**: [packagist.org/packages/urgorri/laravel-class-obf](https://packagist.org/packages/urgorri/laravel-class-obf)
+- 🚀 **Live Playground & Demo**: [urgorri.github.io/laravel-class-obf](https://urgorri.github.io/laravel-class-obf/)
 
 ---
 
@@ -22,7 +28,7 @@ A native Laravel package that provides **build-time CSS class obfuscation** and 
 ## 📦 Installation
 
 ```bash
-composer require urgorri/laravel-class-obf --dev
+composer require urgorri/laravel-class-obf
 ```
 
 Install Node tool dependencies for asset building:
