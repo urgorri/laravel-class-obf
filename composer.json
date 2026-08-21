@@ -1,9 +1,8 @@
 {
     "name": "urgorri/laravel-class-obf",
-    "description": "A Laravel-compatible runtime class obfuscation library for PHP and JS bindings.",
+    "description": "Production-grade CSS and HTML class obfuscation library for Laravel applications.",
     "type": "library",
     "license": "MIT",
-    "version": "0.1.0",
     "keywords": [
         "laravel",
         "obfuscator",
@@ -57,6 +56,6 @@
         "format": "vendor/bin/pint",
         "analyse": "vendor/bin/phpstan analyse"
     },
-    "minimum-stability": "dev",
+    "minimum-stability": "stable",
     "prefer-stable": true
 }
