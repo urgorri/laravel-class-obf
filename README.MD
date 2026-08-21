@@ -1,6 +1,6 @@
 # Laravel Class Obfuscator (`laravel-class-obf`)
 
-[![CI](https://github.com/gastenoise/laravel-class-obf/actions/workflows/ci.yml/badge.svg)](https://github.com/gastenoise/laravel-class-obf/actions)
+[![CI](https://github.com/urgorri/laravel-class-obf/actions/workflows/ci.yml/badge.svg)](https://github.com/urgorri/laravel-class-obf/actions)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![PHP Version](https://img.shields.io/badge/PHP-8.2%20%7C%208.3%20%7C%208.4-777BB4.svg)](https://php.net)
 [![Laravel Support](https://img.shields.io/badge/Laravel-10.x%20%7C%2011.x%20%7C%2012.x-FF2D20.svg)](https://laravel.com)
@@ -22,7 +22,7 @@ A native Laravel package that provides **build-time CSS class obfuscation** and 
 ## 📦 Installation
 
 ```bash
-composer require gastenoise/laravel-class-obf --dev
+composer require urgorri/laravel-class-obf --dev
 ```
 
 Install Node tool dependencies for asset building:

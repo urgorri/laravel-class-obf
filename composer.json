@@ -1,5 +1,5 @@
 {
-    "name": "gastenoise/laravel-class-obf",
+    "name": "urgorri/laravel-class-obf",
     "description": "A Laravel-compatible runtime class obfuscation library for PHP and JS bindings.",
     "type": "library",
     "license": "MIT",
