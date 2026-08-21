@@ -4,7 +4,8 @@ namespace ClassObf;
 
 use Illuminate\Support\Facades\File;
 
-class ClassObfManager {
+class ClassObfManager
+{
     /**
      * Cache for loaded mapping dictionary.
      *
@@ -22,27 +23,26 @@ class ClassObfManager {
     /**
      * Create a new ClassObfManager instance.
      *
-     * @param array<string, mixed>|null $config
+     * @param  array<string, mixed>|null  $config
      */
-    public function __construct(?array $config = null) {
+    public function __construct(?array $config = null)
+    {
         $this->config = $config ?? config('classobf', []);
     }
 
     /**
      * Get current operating mode ('dev' or 'production').
-     *
-     * @return string
      */
-    public function getMode(): string {
+    public function getMode(): string
+    {
         return (string) ($this->config['mode'] ?? 'dev');
     }
 
     /**
      * Check whether production obfuscation mode is enabled.
-     *
-     * @return bool
      */
-    public function isEnabled(): bool {
+    public function isEnabled(): bool
+    {
         return $this->getMode() === 'production';
     }
 
@@ -51,7 +51,8 @@ class ClassObfManager {
      *
      * @return array<string, string>
      */
-    public function getMapping(): array {
+    public function getMapping(): array
+    {
         if ($this->mapping !== null) {
             return $this->mapping;
         }
@@ -63,31 +64,31 @@ class ClassObfManager {
             $decoded = json_decode($content, true);
             if (is_array($decoded)) {
                 $this->mapping = $decoded['mapping'] ?? $decoded;
+
                 return $this->mapping;
             }
         }
 
         $this->mapping = [];
+
         return $this->mapping;
     }
 
     /**
      * Manually set or override mapping dictionary.
      *
-     * @param array<string, string> $mapping
-     * @return void
+     * @param  array<string, string>  $mapping
      */
-    public function setMapping(array $mapping): void {
+    public function setMapping(array $mapping): void
+    {
         $this->mapping = $mapping;
     }
 
     /**
      * Obfuscate a string of CSS class names.
-     *
-     * @param string $classes
-     * @return string
      */
-    public function obfuscate(string $classes): string {
+    public function obfuscate(string $classes): string
+    {
         if (! $this->isEnabled() || trim($classes) === '') {
             return $classes;
         }
@@ -118,17 +119,15 @@ class ClassObfManager {
 
     /**
      * Resolve asset path, routing to obfuscated asset build directory in production.
-     *
-     * @param string $path
-     * @return string
      */
-    public function resolveAsset(string $path): string {
+    public function resolveAsset(string $path): string
+    {
         if (! $this->isEnabled()) {
             return asset($path);
         }
 
         $filename = basename($path);
-        $obfBuildPath = 'build-obf/' . $filename;
+        $obfBuildPath = 'build-obf/'.$filename;
         $publicPath = public_path($obfBuildPath);
 
         if (File::exists($publicPath)) {

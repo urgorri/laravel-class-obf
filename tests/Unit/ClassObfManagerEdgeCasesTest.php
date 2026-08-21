@@ -6,8 +6,10 @@ use ClassObf\ClassObfManager;
 use ClassObf\Tests\TestCase;
 use Illuminate\Support\Facades\File;
 
-class ClassObfManagerEdgeCasesTest extends TestCase {
-    public function test_it_handles_empty_or_whitespace_strings(): void {
+class ClassObfManagerEdgeCasesTest extends TestCase
+{
+    public function test_it_handles_empty_or_whitespace_strings(): void
+    {
         config(['classobf.mode' => 'production']);
         $manager = new ClassObfManager(config('classobf'));
         $manager->setMapping(['btn' => 'c111']);
@@ -16,12 +18,13 @@ class ClassObfManagerEdgeCasesTest extends TestCase {
         $this->assertEquals('   ', $manager->obfuscate('   '));
     }
 
-    public function test_it_preserves_newlines_and_tabs_in_class_strings(): void {
+    public function test_it_preserves_newlines_and_tabs_in_class_strings(): void
+    {
         config(['classobf.mode' => 'production']);
         $manager = new ClassObfManager(config('classobf'));
         $manager->setMapping([
             'btn' => 'c111',
-            'card' => 'c222'
+            'card' => 'c222',
         ]);
 
         $input = "btn\n\tcard";
@@ -30,19 +33,20 @@ class ClassObfManagerEdgeCasesTest extends TestCase {
         $this->assertEquals($expected, $manager->obfuscate($input));
     }
 
-    public function test_it_loads_mapping_from_file_storage(): void {
+    public function test_it_loads_mapping_from_file_storage(): void
+    {
         $tempPath = storage_path('app/test-mapping.json');
         File::ensureDirectoryExists(dirname($tempPath));
         File::put($tempPath, json_encode([
             'status' => 'ok',
             'mapping' => [
-                'header' => 'c999'
-            ]
+                'header' => 'c999',
+            ],
         ]));
 
         config([
             'classobf.mode' => 'production',
-            'classobf.mapping_path' => $tempPath
+            'classobf.mapping_path' => $tempPath,
         ]);
 
         $manager = new ClassObfManager(config('classobf'));
@@ -55,14 +59,15 @@ class ClassObfManagerEdgeCasesTest extends TestCase {
         }
     }
 
-    public function test_it_handles_malformed_json_mapping_file_gracefully(): void {
+    public function test_it_handles_malformed_json_mapping_file_gracefully(): void
+    {
         $tempPath = storage_path('app/bad-mapping.json');
         File::ensureDirectoryExists(dirname($tempPath));
         File::put($tempPath, 'INVALID JSON CONTENT');
 
         config([
             'classobf.mode' => 'production',
-            'classobf.mapping_path' => $tempPath
+            'classobf.mapping_path' => $tempPath,
         ]);
 
         $manager = new ClassObfManager(config('classobf'));
@@ -75,14 +80,15 @@ class ClassObfManagerEdgeCasesTest extends TestCase {
         }
     }
 
-    public function test_resolve_asset_swaps_path_when_public_build_file_exists(): void {
+    public function test_resolve_asset_swaps_path_when_public_build_file_exists(): void
+    {
         config(['classobf.mode' => 'production']);
         $manager = new ClassObfManager(config('classobf'));
 
         $buildDir = public_path('build-obf');
         File::ensureDirectoryExists($buildDir);
 
-        $testCssPath = $buildDir . '/app.css';
+        $testCssPath = $buildDir.'/app.css';
         File::put($testCssPath, '/* obfuscated css */');
 
         $url = $manager->resolveAsset('css/app.css');

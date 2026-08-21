@@ -2,17 +2,20 @@
 
 namespace ClassObf\Tests;
 
-use Orchestra\Testbench\TestCase as BaseTestCase;
 use ClassObf\ClassObfServiceProvider;
+use Illuminate\Foundation\Application;
+use Orchestra\Testbench\TestCase as BaseTestCase;
 
-abstract class TestCase extends BaseTestCase {
+abstract class TestCase extends BaseTestCase
+{
     /**
      * Get package providers.
      *
-     * @param \Illuminate\Foundation\Application $app
+     * @param  Application  $app
      * @return array<int, class-string>
      */
-    protected function getPackageProviders($app): array {
+    protected function getPackageProviders($app): array
+    {
         return [
             ClassObfServiceProvider::class,
         ];
@@ -21,10 +24,10 @@ abstract class TestCase extends BaseTestCase {
     /**
      * Define environment setup.
      *
-     * @param \Illuminate\Foundation\Application $app
-     * @return void
+     * @param  Application  $app
      */
-    protected function defineEnvironment($app): void {
+    protected function defineEnvironment($app): void
+    {
         $app['config']->set('classobf.secret', 'test_secret_key');
         $app['config']->set('classobf.mode', 'dev');
         $app['config']->set('classobf.token_length', 8);
@@ -35,7 +38,7 @@ abstract class TestCase extends BaseTestCase {
             '/^aria-.+$/',
             'active',
             'open',
-            'is-*'
+            'is-*',
         ]);
     }
 }

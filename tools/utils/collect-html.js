@@ -1,5 +1,5 @@
 // Purpose: parse HTML/Blade fragments and extract class names (unique).
-import * as parse5 from 'parse5';
+import * as parse5 from "parse5";
 
 /**
  * Regex to match a "valid" class token:
@@ -25,15 +25,15 @@ const TOKEN_REGEX = /[A-Za-z0-9](?:[A-Za-z0-9_:.\-/])*[A-Za-z0-9]/g;
  * @returns {string}
  */
 function stripBladeAndDirectives(value) {
-    if (!value || typeof value !== 'string') return '';
-    // Remove raw/unescaped Blade output first
-    let cleaned = value.replace(/{!![\s\S]*?!!}/g, ' ');
-    // Remove standard Blade interpolation
-    cleaned = cleaned.replace(/{{[\s\S]*?}}/g, ' ');
-    // Remove simple @directive(...) occurrences (non-greedy, stops at first ')')
-    // This removes things like @class(['foo' => $cond]) to avoid injecting tokens
-    cleaned = cleaned.replace(/@\w+\([^)]*\)/g, ' ');
-    return cleaned;
+  if (!value || typeof value !== "string") return "";
+  // Remove raw/unescaped Blade output first
+  let cleaned = value.replace(/{!![\s\S]*?!!}/g, " ");
+  // Remove standard Blade interpolation
+  cleaned = cleaned.replace(/{{[\s\S]*?}}/g, " ");
+  // Remove simple @directive(...) occurrences (non-greedy, stops at first ')')
+  // This removes things like @class(['foo' => $cond]) to avoid injecting tokens
+  cleaned = cleaned.replace(/@\w+\([^)]*\)/g, " ");
+  return cleaned;
 }
 
 /**
@@ -44,11 +44,11 @@ function stripBladeAndDirectives(value) {
  * @returns {string[]}
  */
 export function extractTokensFromAttribute(value) {
-    if (!value || typeof value !== 'string') return [];
-    const cleaned = stripBladeAndDirectives(value);
-    const matches = cleaned.match(TOKEN_REGEX) || [];
-    // unique & deterministic order
-    return Array.from(new Set(matches)).sort();
+  if (!value || typeof value !== "string") return [];
+  const cleaned = stripBladeAndDirectives(value);
+  const matches = cleaned.match(TOKEN_REGEX) || [];
+  // unique & deterministic order
+  return Array.from(new Set(matches)).sort();
 }
 
 /**
@@ -57,20 +57,21 @@ export function extractTokensFromAttribute(value) {
  * @param {Set<string>} out
  */
 function traverse(node, out) {
-    if (!node || typeof node !== 'object') return;
-    // element with attrs
-    if (Array.isArray(node.attrs)) {
-        for (const attr of node.attrs) {
-            // parse5 produces lowercase attr.name
-            if (attr && attr.name === 'class' && typeof attr.value === 'string') {
-                const tokens = extractTokensFromAttribute(attr.value);
-                for (const t of tokens) out.add(t);
-            }
-        }
+  if (!node || typeof node !== "object") return;
+  // element with attrs
+  if (Array.isArray(node.attrs)) {
+    for (const attr of node.attrs) {
+      // parse5 produces lowercase attr.name
+      if (attr && attr.name === "class" && typeof attr.value === "string") {
+        const tokens = extractTokensFromAttribute(attr.value);
+        for (const t of tokens) out.add(t);
+      }
     }
-    // children (parse5 uses childNodes; templates may use content.childNodes)
-    const children = node.childNodes || (node.content && node.content.childNodes) || [];
-    for (const child of children) traverse(child, out);
+  }
+  // children (parse5 uses childNodes; templates may use content.childNodes)
+  const children =
+    node.childNodes || (node.content && node.content.childNodes) || [];
+  for (const child of children) traverse(child, out);
 }
 
 /**
@@ -83,12 +84,14 @@ function traverse(node, out) {
  * @returns {string[]} array of unique class names (sorted for deterministic output)
  */
 export function collectFromHtml(htmlFragment) {
-    if (typeof htmlFragment !== 'string') {
-        throw new TypeError('collectFromHtml expects a string');
-    }
-    const root = parse5.parseFragment(htmlFragment, { sourceCodeLocationInfo: false });
-    const set = new Set();
-    traverse(root, set);
-    // deterministic order
-    return Array.from(set).sort();
+  if (typeof htmlFragment !== "string") {
+    throw new TypeError("collectFromHtml expects a string");
+  }
+  const root = parse5.parseFragment(htmlFragment, {
+    sourceCodeLocationInfo: false,
+  });
+  const set = new Set();
+  traverse(root, set);
+  // deterministic order
+  return Array.from(set).sort();
 }

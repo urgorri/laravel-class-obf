@@ -6,7 +6,8 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Facades\File;
 use Symfony\Component\Process\Process;
 
-class BuildCommand extends Command {
+class BuildCommand extends Command
+{
     /**
      * The console command name and signature.
      *
@@ -23,18 +24,18 @@ class BuildCommand extends Command {
 
     /**
      * Execute the console command.
-     *
-     * @return int
      */
-    public function handle(): int {
+    public function handle(): int
+    {
         $mode = $this->option('mode') ?: config('classobf.mode', 'production');
 
         $this->info("Running ClassObf build (mode: {$mode})");
 
-        $toolPath = realpath(dirname(__DIR__, 2) . DIRECTORY_SEPARATOR . 'tools' . DIRECTORY_SEPARATOR . 'obfuscate.js');
+        $toolPath = realpath(dirname(__DIR__, 2).DIRECTORY_SEPARATOR.'tools'.DIRECTORY_SEPARATOR.'obfuscate.js');
 
         if (! $toolPath || ! File::exists($toolPath)) {
-            $this->error("Node obfuscation tool not found at: " . ($toolPath ?: 'INVALID PATH'));
+            $this->error('Node obfuscation tool not found at: '.($toolPath ?: 'INVALID PATH'));
+
             return Command::FAILURE;
         }
 
@@ -54,6 +55,8 @@ class BuildCommand extends Command {
 
         $nodeBinary = config('classobf.node_binary', 'node');
 
+        $output = '';
+
         if (! empty($config['mock_output']) && is_array($config['mock_output'])) {
             $data = $config['mock_output'];
         } else {
@@ -66,8 +69,9 @@ class BuildCommand extends Command {
             $process->run();
 
             if (! $process->isSuccessful()) {
-                $this->error("Node process failed with exit code: " . $process->getExitCode());
+                $this->error('Node process failed with exit code: '.$process->getExitCode());
                 $this->error($process->getErrorOutput() ?: $process->getOutput());
+
                 return Command::FAILURE;
             }
 
@@ -76,10 +80,11 @@ class BuildCommand extends Command {
         }
 
         if (! is_array($data) || ($data['status'] ?? '') !== 'ok') {
-            $this->error("Invalid JSON response from Node tool.");
-            if ($output) {
+            $this->error('Invalid JSON response from Node tool.');
+            if ($output !== '') {
                 $this->line($output);
             }
+
             return Command::FAILURE;
         }
 
@@ -92,10 +97,8 @@ class BuildCommand extends Command {
                 File::makeDirectory($mappingDir, 0755, true);
             }
 
-            File::put(
-                $config['mapping_path'],
-                json_encode(['status' => 'ok', 'mapping' => $mapping], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES)
-            );
+            $jsonContent = (string) json_encode(['status' => 'ok', 'mapping' => $mapping], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
+            File::put($config['mapping_path'], $jsonContent);
         }
 
         // Handle publish mapping to public build if enabled
@@ -104,18 +107,14 @@ class BuildCommand extends Command {
                 File::makeDirectory($config['out_dir'], 0755, true);
             }
 
-            File::put(
-                $config['out_dir'] . DIRECTORY_SEPARATOR . 'mapping.json',
-                json_encode(['mapping' => $mapping], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES)
-            );
+            $jsonMapping = (string) json_encode(['mapping' => $mapping], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
+            $jsMapping = (string) json_encode($mapping, JSON_UNESCAPED_SLASHES);
 
-            File::put(
-                $config['out_dir'] . DIRECTORY_SEPARATOR . 'mapping.js',
-                'window.__CLASS_OBF_MAPPING__ = ' . json_encode($mapping, JSON_UNESCAPED_SLASHES) . ';'
-            );
+            File::put($config['out_dir'].DIRECTORY_SEPARATOR.'mapping.json', $jsonMapping);
+            File::put($config['out_dir'].DIRECTORY_SEPARATOR.'mapping.js', 'window.__CLASS_OBF_MAPPING__ = '.$jsMapping.';');
         }
 
-        $this->info("ClassObf build completed successfully!");
+        $this->info('ClassObf build completed successfully!');
         $this->table(
             ['Metric', 'Value'],
             [
