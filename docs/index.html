@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laravel ClassObf - Interactive Demo & Playground</title>
+  <meta name="description" content="Production-grade CSS & HTML class masking for Laravel applications. Deterministic, collision-free, and automated." />
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#fff1f2',
+              100: '#ffe4e6',
+              500: '#f43f5e',
+              600: '#e11d48',
+              700: '#be123c',
+              900: '#881337',
+            },
+            dark: {
+              800: '#121827',
+              900: '#0b0f19',
+              950: '#06080e',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Alpine.js CDN -->
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+
+  <style>
+    pre code {
+      font-family: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace;
+      font-size: 0.85rem;
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: #0b0f19;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #1f2937;
+      border-radius: 3px;
+    }
+  </style>
+</head>
+<body class="bg-dark-950 text-slate-100 font-sans antialiased selection:bg-brand-500 selection:text-white" x-data="demoApp()" x-init="initEngine()">
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-50 backdrop-blur-md bg-dark-950/80 border-b border-slate-800/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-brand-600 to-rose-400 flex items-center justify-center shadow-lg shadow-brand-500/20">
+          <i data-lucide="shield-check" class="w-5 h-5 text-white"></i>
+        </div>
+        <div>
+          <div class="flex items-center space-x-2">
+            <span class="font-bold text-lg text-white tracking-tight">laravel-class-obf</span>
+            <span class="px-2 py-0.5 text-xs font-semibold bg-brand-500/10 text-brand-400 rounded-full border border-brand-500/20">v1.0.0</span>
+          </div>
+          <p class="text-xs text-slate-400 hidden sm:block">Automated CSS & HTML Class Obfuscation for Laravel</p>
+        </div>
+      </div>
+
+      <div class="flex items-center space-x-4">
+        <a href="#playground" class="text-sm text-slate-300 hover:text-white transition flex items-center space-x-1 font-medium">
+          <i data-lucide="play" class="w-4 h-4 text-brand-400"></i>
+          <span>Live Demo</span>
+        </a>
+        <a href="#docs" class="text-sm text-slate-300 hover:text-white transition flex items-center space-x-1 font-medium">
+          <i data-lucide="book-open" class="w-4 h-4 text-rose-400"></i>
+          <span>Docs</span>
+        </a>
+        <a href="https://github.com/urgorri/laravel-class-obf" target="_blank" rel="noopener" class="inline-flex items-center space-x-2 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-sm font-medium text-white transition border border-slate-700">
+          <i data-lucide="github" class="w-4 h-4"></i>
+          <span>GitHub</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="relative py-16 sm:py-24 overflow-hidden border-b border-slate-800/50">
+    <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-brand-900/30 via-dark-950 to-dark-950 pointer-events-none"></div>
+    
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
+      <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-slate-800/80 border border-slate-700 text-xs font-medium text-slate-300 mb-6 backdrop-blur">
+        <span class="flex h-2 w-2 relative">
+          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+          <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+        </span>
+        <span>PHP 8.2–8.4 • Laravel 10–12 • Node 18–24 Compatible</span>
+      </div>
+
+      <h1 class="text-4xl sm:text-6xl font-extrabold text-white tracking-tight max-w-4xl mx-auto leading-tight">
+        Protect Proprietary UI & Mask Class Names in <span class="bg-gradient-to-r from-brand-400 to-rose-300 bg-clip-text text-transparent">Laravel</span>
+      </h1>
+
+      <p class="mt-6 text-lg sm:text-xl text-slate-300 max-w-2xl mx-auto leading-relaxed">
+        Deterministic, zero-collision class name masking for Blade templates & CSS assets. Lightweight, fast AST transformations for production.
+      </p>
+
+      <div class="mt-8 flex flex-wrap justify-center gap-4">
+        <a href="#playground" class="px-6 py-3 rounded-xl bg-brand-600 hover:bg-brand-500 text-white font-semibold shadow-lg shadow-brand-600/30 transition flex items-center space-x-2">
+          <i data-lucide="sparkles" class="w-5 h-5"></i>
+          <span>Launch Interactive Demo</span>
+        </a>
+        <div class="relative group">
+          <button @click="copyCommand()" class="px-5 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-200 font-mono text-sm border border-slate-700/80 transition flex items-center space-x-3">
+            <span class="text-brand-400">$</span>
+            <span>composer require urgorri/laravel-class-obf</span>
+            <i data-lucide="copy" class="w-4 h-4 text-slate-400 group-hover:text-white"></i>
+          </button>
+          <span x-show="copied" x-transition class="absolute -top-8 left-1/2 -translate-x-1/2 px-2.5 py-1 rounded bg-emerald-500 text-white text-xs font-semibold">Copied!</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Interactive Playground -->
+  <section id="playground" class="py-12 bg-dark-900/60 border-b border-slate-800/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      
+      <div class="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4">
+        <div>
+          <h2 class="text-2xl font-bold text-white flex items-center space-x-2">
+            <i data-lucide="sliders" class="w-6 h-6 text-brand-500"></i>
+            <span>Interactive Obfuscation Playground</span>
+          </h2>
+          <p class="text-sm text-slate-400 mt-1">Modify code, secrets, or whitelists to see real-time HTML & CSS class transformations.</p>
+        </div>
+
+        <!-- Mode Toggle Switch -->
+        <div class="flex items-center space-x-3 bg-slate-900 p-1.5 rounded-xl border border-slate-800 self-start md:self-auto">
+          <button @click="isProd = false; runObfuscation()" :class="!isProd ? 'bg-slate-700 text-white shadow' : 'text-slate-400 hover:text-slate-200'" class="px-4 py-1.5 rounded-lg text-xs font-semibold transition flex items-center space-x-1.5">
+            <i data-lucide="code" class="w-3.5 h-3.5"></i>
+            <span>Dev Mode (Raw)</span>
+          </button>
+          <button @click="isProd = true; runObfuscation()" :class="isProd ? 'bg-brand-600 text-white shadow-lg shadow-brand-600/30' : 'text-slate-400 hover:text-slate-200'" class="px-4 py-1.5 rounded-lg text-xs font-semibold transition flex items-center space-x-1.5">
+            <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+            <span>Production (Obfuscated)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Config Toolbar -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-6 bg-slate-900/90 p-4 rounded-2xl border border-slate-800">
+        <div>
+          <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Secret Key (`CLASS_OBF_SECRET`)</label>
+          <input type="text" x-model="secretKey" @input="runObfuscation()" class="w-full bg-dark-950 border border-slate-800 rounded-lg px-3 py-1.5 text-sm text-white font-mono focus:outline-none focus:border-brand-500" placeholder="e.g. app-secret-key" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Token Length: <span class="text-brand-400 font-bold" x-text="tokenLength"></span> chars</label>
+          <input type="range" min="4" max="16" x-model="tokenLength" @input="runObfuscation()" class="w-full accent-brand-500 cursor-pointer mt-2" />
+        </div>
+        <div class="sm:col-span-2 lg:col-span-1">
+          <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Whitelist Rules (Glob / String)</label>
+          <input type="text" x-model="whitelistInput" @input="runObfuscation()" class="w-full bg-dark-950 border border-slate-800 rounded-lg px-3 py-1.5 text-sm text-white font-mono focus:outline-none focus:border-brand-500" placeholder="data-*, is-*, active, show" />
+        </div>
+      </div>
+
+      <!-- Code Dual-Pane Editor -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        
+        <!-- Left Pane: Input Sources -->
+        <div class="bg-dark-950 rounded-2xl border border-slate-800 overflow-hidden flex flex-col shadow-2xl">
+          <div class="bg-slate-900/80 px-4 py-3 border-b border-slate-800 flex items-center justify-between">
+            <div class="flex space-x-2">
+              <button @click="inputTab = 'blade'" :class="inputTab === 'blade' ? 'bg-slate-800 text-white font-semibold border-b-2 border-brand-500' : 'text-slate-400 hover:text-slate-200'" class="px-3 py-1.5 text-xs rounded-md transition flex items-center space-x-1.5">
+                <i data-lucide="file-code" class="w-3.5 h-3.5 text-rose-400"></i>
+                <span>welcome.blade.php</span>
+              </button>
+              <button @click="inputTab = 'css'" :class="inputTab === 'css' ? 'bg-slate-800 text-white font-semibold border-b-2 border-brand-500' : 'text-slate-400 hover:text-slate-200'" class="px-3 py-1.5 text-xs rounded-md transition flex items-center space-x-1.5">
+                <i data-lucide="palette" class="w-3.5 h-3.5 text-cyan-400"></i>
+                <span>app.css</span>
+              </button>
+            </div>
+            <span class="text-xs text-slate-500 font-mono">Source Input</span>
+          </div>
+
+          <div class="p-4 flex-1">
+            <div x-show="inputTab === 'blade'">
+              <textarea x-model="bladeSource" @input="runObfuscation()" rows="12" class="w-full bg-dark-900 text-slate-200 font-mono text-xs p-3 rounded-xl border border-slate-800 focus:outline-none focus:border-brand-500 resize-none custom-scrollbar" spellcheck="false"></textarea>
+            </div>
+            <div x-show="inputTab === 'css'">
+              <textarea x-model="cssSource" @input="runObfuscation()" rows="12" class="w-full bg-dark-900 text-slate-200 font-mono text-xs p-3 rounded-xl border border-slate-800 focus:outline-none focus:border-brand-500 resize-none custom-scrollbar" spellcheck="false"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Pane: Output Compiled -->
+        <div class="bg-dark-950 rounded-2xl border border-slate-800 overflow-hidden flex flex-col shadow-2xl">
+          <div class="bg-slate-900/80 px-4 py-3 border-b border-slate-800 flex items-center justify-between">
+            <div class="flex space-x-2">
+              <button @click="outputTab = 'html'" :class="outputTab === 'html' ? 'bg-slate-800 text-white font-semibold border-b-2 border-brand-500' : 'text-slate-400 hover:text-slate-200'" class="px-3 py-1.5 text-xs rounded-md transition flex items-center space-x-1.5">
+                <i data-lucide="code-2" class="w-3.5 h-3.5 text-emerald-400"></i>
+                <span>Compiled HTML</span>
+              </button>
+              <button @click="outputTab = 'css'" :class="outputTab === 'css' ? 'bg-slate-800 text-white font-semibold border-b-2 border-brand-500' : 'text-slate-400 hover:text-slate-200'" class="px-3 py-1.5 text-xs rounded-md transition flex items-center space-x-1.5">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5 text-cyan-400"></i>
+                <span>Obfuscated CSS</span>
+              </button>
+              <button @click="outputTab = 'mapping'" :class="outputTab === 'mapping' ? 'bg-slate-800 text-white font-semibold border-b-2 border-brand-500' : 'text-slate-400 hover:text-slate-200'" class="px-3 py-1.5 text-xs rounded-md transition flex items-center space-x-1.5">
+                <i data-lucide="database" class="w-3.5 h-3.5 text-amber-400"></i>
+                <span>mapping.json</span>
+              </button>
+            </div>
+            <span class="text-xs font-semibold px-2 py-0.5 rounded" :class="isProd ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' : 'bg-slate-800 text-slate-400'">
+              <span x-text="isProd ? 'Production Output' : 'Dev Raw Output'"></span>
+            </span>
+          </div>
+
+          <div class="p-4 flex-1 overflow-auto custom-scrollbar max-h-[320px]">
+            <pre x-show="outputTab === 'html'" class="text-xs font-mono text-emerald-300 whitespace-pre-wrap"><code x-text="transformedHtml"></code></pre>
+            <pre x-show="outputTab === 'css'" class="text-xs font-mono text-cyan-300 whitespace-pre-wrap"><code x-text="transformedCss"></code></pre>
+            <pre x-show="outputTab === 'mapping'" class="text-xs font-mono text-amber-300 whitespace-pre-wrap"><code x-text="JSON.stringify(mappingResult, null, 2)"></code></pre>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Real-time Stats Bar -->
+      <div class="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-4">
+        <div class="bg-slate-900/60 p-4 rounded-xl border border-slate-800/80">
+          <div class="text-xs font-semibold text-slate-400 uppercase">Total Classes</div>
+          <div class="text-2xl font-bold text-white mt-1" x-text="stats.totalClasses"></div>
+        </div>
+        <div class="bg-slate-900/60 p-4 rounded-xl border border-slate-800/80">
+          <div class="text-xs font-semibold text-emerald-400 uppercase">Obfuscated</div>
+          <div class="text-2xl font-bold text-emerald-400 mt-1" x-text="stats.obfuscatedCount"></div>
+        </div>
+        <div class="bg-slate-900/60 p-4 rounded-xl border border-slate-800/80">
+          <div class="text-xs font-semibold text-amber-400 uppercase">Whitelisted</div>
+          <div class="text-2xl font-bold text-amber-400 mt-1" x-text="stats.whitelistedCount"></div>
+        </div>
+        <div class="bg-slate-900/60 p-4 rounded-xl border border-slate-800/80">
+          <div class="text-xs font-semibold text-rose-400 uppercase">Payload Reduction</div>
+          <div class="text-2xl font-bold text-rose-400 mt-1"><span x-text="stats.sizeSaving"></span>%</div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Live Component Inspector Reveal -->
+  <section class="py-16 bg-dark-950 border-b border-slate-800/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      
+      <div class="text-center max-w-3xl mx-auto mb-12">
+        <h2 class="text-3xl font-bold text-white tracking-tight">Visual UI vs DOM Inspection Reveal</h2>
+        <p class="text-slate-400 mt-2">See how the rendered UI stays 100% pixel-perfect while DOM class attributes get masked in production.</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+        
+        <!-- Live Rendered UI Widget -->
+        <div class="bg-gradient-to-b from-slate-900 to-dark-900 p-6 rounded-3xl border border-slate-800 shadow-2xl relative">
+          <div class="flex items-center justify-between mb-6 pb-4 border-b border-slate-800">
+            <div class="flex items-center space-x-3">
+              <div class="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center font-bold text-rose-400 border border-slate-700">UG</div>
+              <div>
+                <h4 class="font-semibold text-white text-sm">Dashboard Analytics</h4>
+                <p class="text-xs text-slate-400">Live Component Render</p>
+              </div>
+            </div>
+            <span class="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center space-x-1">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+              <span>Active System</span>
+            </span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-4 mb-6">
+            <div class="p-4 rounded-xl bg-dark-950 border border-slate-800/80">
+              <span class="text-xs text-slate-400 font-medium">Monthly Revenue</span>
+              <div class="text-xl font-bold text-white mt-1">$48,290</div>
+            </div>
+            <div class="p-4 rounded-xl bg-dark-950 border border-slate-800/80">
+              <span class="text-xs text-slate-400 font-medium">Active Subscriptions</span>
+              <div class="text-xl font-bold text-white mt-1">1,420</div>
+            </div>
+          </div>
+
+          <div class="flex justify-end space-x-3">
+            <button class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-300 bg-slate-800 hover:bg-slate-700 transition">View Details</button>
+            <button class="px-4 py-2 rounded-xl text-xs font-semibold text-white bg-brand-600 hover:bg-brand-500 transition shadow-lg shadow-brand-600/20">Download Report</button>
+          </div>
+        </div>
+
+        <!-- DOM Tree Inspector -->
+        <div class="bg-dark-900 p-6 rounded-3xl border border-slate-800">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-sm font-semibold text-slate-300 flex items-center space-x-2">
+              <i data-lucide="search" class="w-4 h-4 text-brand-400"></i>
+              <span>DevTools DOM Inspector View</span>
+            </h3>
+            <span class="text-xs font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300" x-text="isProd ? 'Elements Tab (Production)' : 'Elements Tab (Dev)'"></span>
+          </div>
+
+          <div class="bg-dark-950 p-4 rounded-xl border border-slate-800 font-mono text-xs leading-relaxed text-slate-300 overflow-x-auto custom-scrollbar">
+            <div x-show="!isProd">
+              &lt;<span class="text-rose-400">div</span> <span class="text-cyan-300">class</span>=<span class="text-emerald-300">"dashboard-card container shadow-lg"</span>&gt;<br/>
+              &nbsp;&nbsp;&lt;<span class="text-rose-400">div</span> <span class="text-cyan-300">class</span>=<span class="text-emerald-300">"header-row flex items-center justify-between"</span>&gt;<br/>
+              &nbsp;&nbsp;&nbsp;&nbsp;&lt;<span class="text-rose-400">span</span> <span class="text-cyan-300">class</span>=<span class="text-emerald-300">"badge badge-active"</span>&gt;Active System&lt;/<span class="text-rose-400">span</span>&gt;<br/>
+              &nbsp;&nbsp;&lt;/<span class="text-rose-400">div</span>&gt;<br/>
+              &nbsp;&nbsp;&lt;<span class="text-rose-400">button</span> <span class="text-cyan-300">class</span>=<span class="text-emerald-300">"btn btn-primary"</span>&gt;Download Report&lt;/<span class="text-rose-400">button</span>&gt;<br/>
+              &lt;/<span class="text-rose-400">div</span>&gt;
+            </div>
+
+            <div x-show="isProd">
+              &lt;<span class="text-rose-400">div</span> <span class="text-cyan-300">class</span>=<span class="text-emerald-300">"c89ab12 c45cd67 c11ef22"</span>&gt;<br/>
+              &nbsp;&nbsp;&lt;<span class="text-rose-400">div</span> <span class="text-cyan-300">class</span>=<span class="text-emerald-300">"c33aa44 c55bb66 c77cc88"</span>&gt;<br/>
+              &nbsp;&nbsp;&nbsp;&nbsp;&lt;<span class="text-rose-400">span</span> <span class="text-cyan-300">class</span>=<span class="text-emerald-300">"c99dd00 badge-active"</span>&gt;Active System&lt;/<span class="text-rose-400">span</span>&gt;<br/>
+              &nbsp;&nbsp;&lt;/<span class="text-rose-400">div</span>&gt;<br/>
+              &nbsp;&nbsp;&lt;<span class="text-rose-400">button</span> <span class="text-cyan-300">class</span>=<span class="text-emerald-300">"c112233 c445566"</span>&gt;Download Report&lt;/<span class="text-rose-400">button</span>&gt;<br/>
+              &lt;/<span class="text-rose-400">div</span>&gt;
+            </div>
+          </div>
+
+          <div class="mt-4 p-3 rounded-xl bg-brand-500/10 border border-brand-500/20 text-xs text-brand-300 flex items-start space-x-2">
+            <i data-lucide="info" class="w-4 h-4 text-brand-400 shrink-0 mt-0.5"></i>
+            <span>Notice how <code class="bg-dark-950 px-1 py-0.5 rounded text-white">badge-active</code> was whitelisted and kept verbatim, while layout and component classes are safely obfuscated!</span>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Docs & Summary Section -->
+  <section id="docs" class="py-16 bg-dark-900/40 border-b border-slate-800/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      
+      <div class="text-center max-w-3xl mx-auto mb-16">
+        <h2 class="text-3xl font-bold text-white tracking-tight">Quickstart & Architecture Overview</h2>
+        <p class="text-slate-400 mt-2">Get up and running in 3 simple commands.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-16">
+        <div class="bg-dark-950 p-6 rounded-2xl border border-slate-800">
+          <div class="w-10 h-10 rounded-xl bg-brand-500/10 border border-brand-500/20 text-brand-400 flex items-center justify-center font-bold text-lg mb-4">1</div>
+          <h3 class="font-semibold text-white mb-2">Install Package</h3>
+          <p class="text-xs text-slate-400 mb-3">Install via Composer in your Laravel 10–12 project.</p>
+          <pre class="bg-dark-900 p-2.5 rounded-lg text-xs font-mono text-brand-300">composer require urgorri/laravel-class-obf</pre>
+        </div>
+
+        <div class="bg-dark-950 p-6 rounded-2xl border border-slate-800">
+          <div class="w-10 h-10 rounded-xl bg-brand-500/10 border border-brand-500/20 text-brand-400 flex items-center justify-center font-bold text-lg mb-4">2</div>
+          <h3 class="font-semibold text-white mb-2">Publish Config</h3>
+          <p class="text-xs text-slate-400 mb-3">Publish configuration file to customization directory.</p>
+          <pre class="bg-dark-900 p-2.5 rounded-lg text-xs font-mono text-cyan-300">php artisan vendor:publish --tag=classobf-config</pre>
+        </div>
+
+        <div class="bg-dark-950 p-6 rounded-2xl border border-slate-800">
+          <div class="w-10 h-10 rounded-xl bg-brand-500/10 border border-brand-500/20 text-brand-400 flex items-center justify-center font-bold text-lg mb-4">3</div>
+          <h3 class="font-semibold text-white mb-2">Build Mapping</h3>
+          <p class="text-xs text-slate-400 mb-3">Run Artisan obfuscation build for production assets.</p>
+          <pre class="bg-dark-900 p-2.5 rounded-lg text-xs font-mono text-emerald-300">php artisan classobf:build</pre>
+        </div>
+      </div>
+
+      <!-- Blade Directives Reference -->
+      <div class="bg-dark-950 p-8 rounded-3xl border border-slate-800 max-w-4xl mx-auto">
+        <h3 class="text-xl font-bold text-white mb-6 flex items-center space-x-2">
+          <i data-lucide="code" class="w-5 h-5 text-rose-400"></i>
+          <span>Blade Directives Cheat Sheet</span>
+        </h3>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 font-mono text-xs">
+          <div class="bg-dark-900 p-4 rounded-xl border border-slate-800">
+            <span class="text-slate-400 font-semibold block mb-2">// Inline class string</span>
+            <code class="text-rose-300 block mb-2">&lt;div class="@cls('btn btn-primary card')"&gt;</code>
+            <span class="text-slate-500 font-sans block text-[11px]">Automatically obfuscates space-separated class tokens in production mode.</span>
+          </div>
+
+          <div class="bg-dark-900 p-4 rounded-xl border border-slate-800">
+            <span class="text-slate-400 font-semibold block mb-2">// Array directive alias</span>
+            <code class="text-cyan-300 block mb-2">&lt;div class="@classObf(['card' =&gt; true])"&gt;</code>
+            <span class="text-slate-500 font-sans block text-[11px]">Supports standard Blade conditional array evaluation with class masking.</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="py-12 bg-dark-950 border-t border-slate-800/80 text-center text-xs text-slate-500">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-center space-x-2 mb-4">
+        <div class="w-6 h-6 rounded-lg bg-brand-600 flex items-center justify-center text-white font-bold text-xs">U</div>
+        <span class="text-slate-300 font-semibold text-sm">laravel-class-obf</span>
+      </div>
+      <p class="mb-2">Released under the <a href="https://github.com/urgorri/laravel-class-obf/blob/main/LICENSE" target="_blank" rel="noopener" class="text-slate-400 hover:text-white underline">MIT License</a>. Created by <a href="https://github.com/urgorri" target="_blank" rel="noopener" class="text-brand-400 hover:text-brand-300 font-semibold">urgorri</a>.</p>
+      <p>&copy; 2026 urgorri. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <!-- Script Application State & Logic -->
+  <script type="module">
+    import { extractClasses, buildMapping, transformHtml, transformCss } from './js/engine.js';
+
+    window.demoApp = function() {
+      return {
+        isProd: true,
+        secretKey: 'my-app-secret-key-2026',
+        tokenLength: 8,
+        whitelistInput: 'data-*, is-*, badge-active',
+        inputTab: 'blade',
+        outputTab: 'html',
+        copied: false,
+
+        bladeSource: `<div class="dashboard-card container shadow-lg">
+  <div class="header-row flex items-center justify-between">
+    <span class="@cls('badge badge-active data-status')">Active System</span>
+  </div>
+  <button class="@cls('btn btn-primary')">Download Report</button>
+</div>`,
+
+        cssSource: `.dashboard-card { padding: 1.5rem; background: #0f172a; border-radius: 1rem; }
+.container { max-width: 1200px; margin: 0 auto; }
+.shadow-lg { box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.5); }
+.header-row { display: flex; align-items: center; justify-content: space-between; }
+.flex { display: flex; }
+.badge { padding: 0.25rem 0.75rem; border-radius: 9999px; font-size: 0.75rem; }
+.badge-active { background: rgba(16, 185, 129, 0.1); color: #10b981; }
+.btn { padding: 0.5rem 1rem; border-radius: 0.75rem; font-weight: 600; cursor: pointer; }
+.btn-primary { background: #e11d48; color: #ffffff; }
+.btn-primary:hover { background: #f43f5e; }`,
+
+        transformedHtml: '',
+        transformedCss: '',
+        mappingResult: {},
+        stats: {
+          totalClasses: 0,
+          obfuscatedCount: 0,
+          whitelistedCount: 0,
+          sizeSaving: 0
+        },
+
+        initEngine() {
+          this.runObfuscation();
+          this.$nextTick(() => {
+            if (window.lucide) window.lucide.createIcons();
+          });
+        },
+
+        runObfuscation() {
+          const whitelist = this.whitelistInput.split(',').map(s => s.trim()).filter(Boolean);
+          const allExtracted = extractClasses(this.bladeSource, this.cssSource);
+
+          const { mapping, whitelisted, obfuscated } = buildMapping(
+            allExtracted,
+            this.secretKey || 'secret',
+            parseInt(this.tokenLength, 10),
+            whitelist
+          );
+
+          this.mappingResult = mapping;
+          this.transformedHtml = transformHtml(this.bladeSource, mapping, this.isProd);
+          this.transformedCss = transformCss(this.cssSource, mapping, this.isProd);
+
+          const rawBytes = allExtracted.reduce((sum, cls) => sum + cls.length, 0);
+          const obfBytes = obfuscated.reduce((sum, cls) => sum + (mapping[cls] ? mapping[cls].length : cls.length), 0);
+          const sizeSaving = rawBytes > 0 ? Math.round(((rawBytes - obfBytes) / rawBytes) * 100) : 0;
+
+          this.stats = {
+            totalClasses: allExtracted.length,
+            obfuscatedCount: obfuscated.length,
+            whitelistedCount: whitelisted.length,
+            sizeSaving: Math.max(0, sizeSaving)
+          };
+        },
+
+        copyCommand() {
+          navigator.clipboard.writeText('composer require urgorri/laravel-class-obf');
+          this.copied = true;
+          setTimeout(() => { this.copied = false; }, 2000);
+        }
+      }
+    };
+  </script>
+</body>
+</html>
