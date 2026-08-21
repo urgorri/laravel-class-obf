@@ -2,6 +2,7 @@
 /vendor/
 /tools/node_modules/
 node_modules/
+composer.lock
 
 # Environment Files
 .env

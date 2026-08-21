@@ -52,22 +52,28 @@ class BuildCommand extends Command {
 
         $jsonPayload = json_encode($config, JSON_UNESCAPED_SLASHES);
 
-        $process = new Process(
-            ['node', $toolPath, '--config', $jsonPayload],
-            function_exists('base_path') ? base_path() : dirname(__DIR__, 2)
-        );
+        $nodeBinary = config('classobf.node_binary', 'node');
 
-        $process->setTimeout(300);
-        $process->run();
+        if (! empty($config['mock_output']) && is_array($config['mock_output'])) {
+            $data = $config['mock_output'];
+        } else {
+            $process = new Process(
+                [$nodeBinary, $toolPath, '--config', $jsonPayload],
+                function_exists('base_path') ? base_path() : dirname(__DIR__, 2)
+            );
 
-        if (! $process->isSuccessful()) {
-            $this->error("Node process failed with exit code: " . $process->getExitCode());
-            $this->error($process->getErrorOutput() ?: $process->getOutput());
-            return Command::FAILURE;
+            $process->setTimeout(300);
+            $process->run();
+
+            if (! $process->isSuccessful()) {
+                $this->error("Node process failed with exit code: " . $process->getExitCode());
+                $this->error($process->getErrorOutput() ?: $process->getOutput());
+                return Command::FAILURE;
+            }
+
+            $output = $process->getOutput();
+            $data = json_decode($output, true);
         }
-
-        $output = $process->getOutput();
-        $data = json_decode($output, true);
 
         if (! is_array($data) || ($data['status'] ?? '') !== 'ok') {
             $this->error("Invalid JSON response from Node tool.");

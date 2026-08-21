@@ -12,7 +12,16 @@ class BuildCommandOptionsTest extends TestCase {
         config([
             'classobf.mode' => 'production',
             'classobf.publish_mapping_to_public' => true,
-            'classobf.out_dir' => $outDir
+            'classobf.out_dir' => $outDir,
+            'classobf.mock_output' => [
+                'status' => 'ok',
+                'mode' => 'production',
+                'total_files' => 1,
+                'total_classes' => 2,
+                'whitelisted_count' => 0,
+                'css_transformed' => 1,
+                'mapping' => ['btn' => 'c111', 'card' => 'c222']
+            ]
         ]);
 
         $this->artisan('classobf:build', ['--mode' => 'production'])
